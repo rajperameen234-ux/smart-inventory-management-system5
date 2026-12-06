@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -43,6 +45,8 @@ import {
   isCurrencyCode,
   SUPPORTED_CURRENCIES,
 } from "../lib/currency";
+
+const VoiceAssistant = lazy(() => import("./VoiceAssistant"));
 
 /* -------------------------------------------------------------------------- */
 /*  Brand mark                                                                 */
@@ -858,6 +862,10 @@ export default function AppShell({
 
         {children}
       </div>
+
+      <Suspense fallback={null}>
+        <VoiceAssistant />
+      </Suspense>
     </div>
   );
 }

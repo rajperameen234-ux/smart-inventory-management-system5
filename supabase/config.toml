@@ -1,0 +1,7 @@
+project_id = "hfzeyxsceowgncvjbsnn"
+
+[functions.elevenlabs-session]
+verify_jwt = true
+
+[functions.elevenlabs-tools]
+verify_jwt = false
