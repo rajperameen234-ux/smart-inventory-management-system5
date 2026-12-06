@@ -3110,7 +3110,7 @@ input[type="number"].input {
 .inventory-assistant {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  bottom: 72px;
   z-index: 90;
   display: flex;
   flex-direction: column;
@@ -3177,7 +3177,7 @@ input[type="number"].input {
 
 .inventory-assistant-panel {
   width: min(390px, calc(100vw - 32px));
-  height: min(620px, calc(100vh - 120px));
+  height: min(620px, calc(100vh - 166px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -3565,12 +3565,12 @@ input[type="number"].input {
 @media (max-width: 640px) {
   .inventory-assistant {
     right: 16px;
-    bottom: 16px;
+    bottom: 68px;
   }
 
   .inventory-assistant-panel {
     width: calc(100vw - 32px);
-    height: min(640px, calc(100vh - 96px));
+    height: min(640px, calc(100vh - 148px));
   }
 }
 
