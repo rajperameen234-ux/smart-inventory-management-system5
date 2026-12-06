@@ -18,18 +18,12 @@
 -- It does NOT revoke object privileges from PUBLIC globally, enable RLS, alter
 -- application policies, or mutate inventory/finance rows.
 --
--- HOW TO APPLY: paste this whole file into the Supabase SQL Editor and run it
--- as the `postgres` role, after 20261206000400_voice_owner_policies.sql.
+-- HOW TO APPLY: apply with `supabase db push` as the `postgres` role, after
+-- 20261206000400_voice_owner_policies.sql. Do not add explicit BEGIN/COMMIT;
+-- the migration runner owns the transaction boundary.
 --
 -- Idempotent: every statement can be re-run without damage.
---
--- TRANSACTION NOTE: this file includes an explicit BEGIN/COMMIT for the
--- Supabase SQL Editor. If your migration runner already wraps files in a
--- transaction, remove the BEGIN (line below) and COMMIT at the end so the
--- migration is not committed early by a nested COMMIT.
 -- ============================================================================
-
-BEGIN;
 
 -- ----------------------------------------------------------------------------
 -- 1. Preflight: required roles, schema objects, ownership, and RLS
@@ -818,5 +812,3 @@ BEGIN
   END IF;
 END
 $voice_acl_postflight$;
-
-COMMIT;

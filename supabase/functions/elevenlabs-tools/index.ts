@@ -1,3 +1,8 @@
+import {
+  agentIdFromBody,
+  conversationIdFromBody,
+  firstString,
+} from "../_shared/voice-contract.ts";
 import { getDb } from "../_shared/db.ts";
 import {
   HttpError,
@@ -124,44 +129,12 @@ function normalizeToolName(value: string): string {
     .replace(/^_+|_+$/g, "");
 }
 
-function firstString(...values: unknown[]): string | null {
-  for (const value of values) {
-    if (typeof value === "string" && value.trim()) {
-      return value.trim();
-    }
-  }
-
-  return null;
-}
-
 function conversationIdFrom(
   req: Request,
   body: Record<string, unknown>,
 ): string | null {
-  const dynamicVariables =
-    body.dynamic_variables && typeof body.dynamic_variables === "object"
-      ? (body.dynamic_variables as Record<string, unknown>)
-      : undefined;
-
-  const params =
-    body.parameters && typeof body.parameters === "object"
-      ? (body.parameters as Record<string, unknown>)
-      : body.params && typeof body.params === "object"
-        ? (body.params as Record<string, unknown>)
-        : undefined;
-
-  const args =
-    body.arguments && typeof body.arguments === "object"
-      ? (body.arguments as Record<string, unknown>)
-      : undefined;
-
   return firstString(
-    body.conversation_id,
-    body.conversationId,
-    body.system__conversation_id,
-    dynamicVariables?.system__conversation_id,
-    params?.system__conversation_id,
-    args?.system__conversation_id,
+    conversationIdFromBody(body),
     req.headers.get("x-conversation-id"),
     req.headers.get("x-elevenlabs-conversation-id"),
     req.headers.get("elevenlabs-conversation-id"),
@@ -316,35 +289,7 @@ Deno.serve(async (req) => {
     }
 
     const expectedAgent = Deno.env.get("ELEVENLABS_AGENT_ID")?.trim();
-    const data =
-      body.data && typeof body.data === "object"
-        ? (body.data as Record<string, unknown>)
-        : undefined;
-    const dynamicVariables =
-      body.dynamic_variables && typeof body.dynamic_variables === "object"
-        ? (body.dynamic_variables as Record<string, unknown>)
-        : undefined;
-    const agentParams =
-      body.parameters && typeof body.parameters === "object"
-        ? (body.parameters as Record<string, unknown>)
-        : body.params && typeof body.params === "object"
-          ? (body.params as Record<string, unknown>)
-          : undefined;
-    const agentArgs =
-      body.arguments && typeof body.arguments === "object"
-        ? (body.arguments as Record<string, unknown>)
-        : undefined;
-
-    const agentId = firstString(
-      body.agent_id,
-      body.agentId,
-      body.system__agent_id,
-      data?.agent_id,
-      data?.agentId,
-      dynamicVariables?.system__agent_id,
-      agentParams?.system__agent_id,
-      agentArgs?.system__agent_id,
-    );
+    const agentId = agentIdFromBody(body);
 
     if (!expectedAgent) {
       throw new HttpError(500, "Voice tools are not configured");

@@ -1,4 +1,5 @@
 import { getDb } from "../_shared/db.ts";
+import { resolveConversationId } from "../_shared/voice-contract.ts";
 import {
   HttpError,
   errorResponse,
@@ -31,45 +32,6 @@ function elevenLabsBaseUrl(): string {
   }
 
   return parsed.origin;
-}
-
-type ConversationIds = {
-  payloadId: string | null;
-  signedUrlId: string | null;
-};
-
-function conversationIdsFrom(
-  payload: Record<string, unknown>,
-  signedUrl: string,
-): ConversationIds {
-  const data =
-    payload.data && typeof payload.data === "object"
-      ? (payload.data as Record<string, unknown>)
-      : undefined;
-
-  const direct =
-    payload.conversation_id ??
-    payload.conversationId ??
-    data?.conversation_id ??
-    data?.conversationId;
-
-  const payloadId =
-    typeof direct === "string" && direct.trim() ? direct.trim() : null;
-
-  let signedUrlId: string | null = null;
-
-  try {
-    const url = new URL(signedUrl);
-    const value =
-      url.searchParams.get("conversation_id") ??
-      url.searchParams.get("conversationId");
-
-    signedUrlId = value?.trim() || null;
-  } catch {
-    signedUrlId = null;
-  }
-
-  return { payloadId, signedUrlId };
 }
 
 async function createConversation(
@@ -114,23 +76,23 @@ async function createConversation(
     throw new HttpError(502, "ElevenLabs returned no signed URL");
   }
 
-  const { payloadId, signedUrlId } = conversationIdsFrom(payload, signedUrl);
+  const resolution = resolveConversationId(payload, signedUrl);
 
-  if (!payloadId || !signedUrlId) {
-    throw new HttpError(
-      502,
-      "ElevenLabs returned an incomplete conversation id. Enable include_conversation_id for this agent.",
-    );
-  }
-
-  if (payloadId !== signedUrlId) {
+  if (resolution.mismatch) {
     throw new HttpError(
       502,
       "ElevenLabs returned mismatched conversation ids",
     );
   }
 
-  const conversationId = signedUrlId;
+  const conversationId = resolution.conversationId;
+
+  if (!conversationId) {
+    throw new HttpError(
+      502,
+      "ElevenLabs returned no conversation id. Enable include_conversation_id for this agent.",
+    );
+  }
 
   if (conversationId.length > 200) {
     throw new HttpError(502, "ElevenLabs returned an invalid conversation id");

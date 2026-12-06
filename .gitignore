@@ -30,3 +30,6 @@ dist-ssr
 
 # Netlify
 .netlify
+
+# Supabase CLI temporary metadata
+supabase/.temp/
